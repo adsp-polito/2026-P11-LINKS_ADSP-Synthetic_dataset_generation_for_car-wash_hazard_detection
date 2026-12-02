@@ -4,7 +4,7 @@ Open doors, roof boxes and bike racks can jam or damage an automatic car wash. A
 
 We are building an automatic pipeline that adds hazards to car photos, rejects unrealistic results and labels the rest. The output is a dataset that a hazard detector can later be trained on.
 
-> **Status: design phase.** Checkpoint #1 was presented on 11 November 2026 ([slides](docs/presentations/checkpoint_1.pdf)). There is no pipeline code yet.
+> **Status: design phase.** Checkpoint #1 was presented on 11 November 2026 ([slides](docs/presentations/checkpoint_1.pdf)) and Checkpoint #2 on 2 December 2026 ([slides](docs/presentations/checkpoint_2.pdf)). There is no pipeline code yet.
 
 *Applied Data Science Project, Politecnico di Torino, with LINKS Foundation.*
 
@@ -90,6 +90,7 @@ Images are not stored in this repository. We are checking what the licences allo
 ## Documents
 
 - [Checkpoint #1 slides](docs/presentations/checkpoint_1.pdf), 11 November 2026
+- [Checkpoint #2 slides](docs/presentations/checkpoint_2.pdf), 2 December 2026
 - [Project pitch](LINKS_ADSP-Project_Synthetic_dataset_generation_for_car-wash_hazard_detection.pdf), from LINKS Foundation
 
 ## Getting started
