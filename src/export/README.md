@@ -2,6 +2,8 @@
 
 Checks that the annotations are consistent and writes the final dataset.
 
+> **Status: next step.** Not started. It follows [labelling](../labelling).
+
 | | |
 | --- | --- |
 | **Input** | Accepted images, their masks and metadata |
