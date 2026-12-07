@@ -1,0 +1,16 @@
+{
+    "sedan": "trunk",
+    "hatchback": "tailgate",
+    "suv": "tailgate",
+    "station_wagon": "tailgate",
+    "crossover": "tailgate",
+    "pickup": "pickup_tailgate",
+    "mpv": "tailgate",
+    "minibus": "unknown",
+    "fastback": "unknown",
+    "sports": "unknown",
+    "convertible": "trunk",
+    "hardtop_convertible": "trunk",
+    "other": "unknown",
+    "unknown": "unknown"
+}

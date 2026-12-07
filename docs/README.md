@@ -10,3 +10,12 @@ Slides and reports.
 The [main README](../README.md) summarises both checkpoints and the current status.
 
 The final report (LaTeX) will be added here.
+
+
+## Implementation
+
+- [Setup and execution](setup.md): environments, local
+  resources and pipeline commands.
+- [Experimental notebooks](../notebooks): previous approaches
+  and design decisions.
+- [Results](../results): generation and validation evaluation.

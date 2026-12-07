@@ -2,7 +2,7 @@
 
 Adds one hazard to a car photo.
 
-> **Status: pilot done.** Built and tested for Checkpoint #2 on 50 CompCars photos and five opening hazards. 84% of the outputs passed a manual check. The code is not in this folder yet.
+> **Status: pilot done.** Built and tested for Checkpoint #2 on 50 CompCars photos and five opening hazards. 84% of the outputs passed a manual check. The implementation is available in the scripts folder.
 
 | | |
 | --- | --- |
@@ -42,3 +42,63 @@ Every class is above the 50% target. The sample is small and was checked by hand
 | FLUX.1 Kontext may change the camera viewpoint | Stronger spatial constraints and prompts adapted to each image |
 | YOLO may not find the individual car parts | Filter out unsuitable images and choose masks better |
 | The door may open at a different angle from the one requested | Better hinge estimation and occlusion handling |
+
+
+## Implementation
+
+The generation stage uses two editors. RigIt handles door
+openings, while FLUX.1 Kontext handles the hood, trunk and
+tailgate.
+
+The editor is selected according to the vehicle metadata,
+viewpoint and requested hazard.
+
+| Script | Purpose |
+| --- | --- |
+| `scripts/common/segment.py` | Car part segmentation with YOLO |
+| `scripts/common/geometry.py` | Scene geometry estimation with MoGe-2 |
+| `scripts/common/encode.py` | Text embeddings for RigIt |
+| `scripts/common/generate.py` | RigIt image generation |
+| `scripts/common/composite.py` | Restore unchanged image regions |
+| `scripts/rigging/` | Viewpoint-specific door articulation |
+| `scripts/kontext/generate.py` | Prompt-based image editing |
+
+### RigIt
+
+The door mask and estimated 3D geometry are used to build a
+polygon-based proxy of the door. The proxy is rotated around
+an estimated hinge and projected back onto the image.
+
+The resulting wireframes guide RigIt during generation.
+A final compositing step preserves the original pixels
+outside the editing mask.
+
+The default opening angles depend on the viewpoint.
+
+| Viewpoint | Front door | Rear door |
+| --- | ---: | ---: |
+| Front 3/4 | 45 degrees | 30 degrees |
+| Side | 60 degrees | 60 degrees |
+| Rear 3/4 | 45 degrees | 45 degrees |
+
+### FLUX.1 Kontext
+
+Kontext edits the original image using a text instruction.
+It is used for openings that are not currently handled by
+our geometry-guided pipeline.
+
+Unlike RigIt, the selected Kontext workflow does not apply
+a final mask-based compositing step. Unwanted changes to
+the vehicle or scene remain a known limitation.
+
+## Execution
+
+Generation jobs are submitted through Slurm.
+The job scripts are available in [slurm](../../slurm).
+
+Prompts, routing rules and generation parameters are stored
+in [configs](../../configs).
+
+The earlier geometry, compositing and batch inference
+experiments are documented in the
+[generation notebook](../../notebooks/02_generation_experiments.ipynb).

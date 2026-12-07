@@ -4,7 +4,7 @@ Open doors, roof boxes and bike racks can jam or damage an automatic car wash. A
 
 We are building an automatic pipeline that adds hazards to car photos, rejects unrealistic results and labels the rest. The output is a dataset that a hazard detector can later be trained on.
 
-> **Status: development phase.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. On a pilot of 50 CompCars photos and five opening hazards, 84% of the edits passed a manual check, so the generation KPI is met on this sample. Automatic validation, SAM 3 labelling and export are next, and then the pipeline must scale to more images and classes. The pilot code is not in this repository yet.
+> **Status: development phase.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. On a pilot of 50 CompCars photos and five opening hazards, 84% of the edits passed a manual check, so the generation KPI is met on this sample. Generation and automatic validation are now implemented. The validation benchmark reached 78.12% agreement with human review on 32 held-out samples. SAM 3 labelling, final dataset export and larger-scale evaluation are next.
 
 *Applied Data Science Project, Politecnico di Torino, with LINKS Foundation.*
 
@@ -166,54 +166,88 @@ We picked 50 representative CompCars photos and asked for a hazard that is visib
 | Data preprocessing (Qwen2.5-VL-7B metadata enrichment, hazard eligibility) | Done for the pilot |
 | Generation (model selection, RigIt, FLUX.1 Kontext) | Done for the pilot: 50 images, five opening hazards |
 | Human check of the outputs | Done by hand on the 50 pilot images |
-| Automatic validation | Not started |
+| Automatic validation | Implemented and evaluated: 78.12% test agreement |
 | Labelling with SAM 3 | Not started |
+| Generation export | Implemented: images, CSV index and HTML gallery |
 | Export of the annotated dataset | Not started |
-| Code in this repository | Not yet: the pilot code still has to be moved into `src/` |
+| Code in this repository | Preprocessing, generation, orchestration, validation and workflow tests |
+
+## Automatic validation
+
+We compare the original and generated images using
+Qwen2.5-VL-7B. The model checks the requested hazard,
+additional unwanted openings, physical plausibility
+and scene preservation.
+
+The method was selected using 47 development samples
+and evaluated on 32 held-out samples, grouped by
+original image ID.
+
+| Metric | Test result |
+| --- | ---: |
+| Agreement with human review | 78.12% |
+| Acceptance precision | 77.78% |
+| Mean inference time | 3.24 s |
+
+The agreement is slightly below the 80% target.
+The validator is useful for screening, but still accepts
+some unrealistic generations.
+
+See [validation](src/validation), [results](results)
+and [notebooks](notebooks) for further details.
 
 ## KPIs
 
 | KPI | Target | Status |
 | --- | --- | --- |
 | **Generation:** can the model draw this hazard? | At least 50% of each class's images pass validation. Classes below this are dropped | **Met on the pilot sample.** 42 of 50 images (84%) passed, and every class is above 50% (lowest: open rear door, 75%). This was measured on a small sample, by manual check and on five classes only. It must be confirmed with automatic validation on more images |
-| **Validation:** can we trust the automatic checks? | At least 80% agreement with human review on a sample | **Not measured yet.** The automatic checks are not built. The 50 manual decisions from the pilot are a first reference set to compare them with |
+| **Validation:** can we trust the automatic checks? | At least 80% agreement with human review on a sample | **78.12% agreement (25/32).** The target is not met on the held-out test set. Further evaluation and human quality assurance are needed |
 | **Labelling:** are the labels usable? | At least 90% of SAM 3 masks reach IoU 0.5 against a hand-labelled sample | **Not measured yet.** SAM 3 is not integrated |
 
 ## Next steps
 
-1. **Automatic validation.** Build the three checks (hazard correctness, vehicle preservation, physical plausibility) and measure agreement with human review on a sample.
+1. **Automatic validation.** Evaluate the implemented validator on a larger sample and improve rejection of unrealistic generations.
 2. **Labelling.** Segment each accepted hazard with SAM 3, hand-label a sample of masks and measure IoU.
 3. **Export.** Check annotation consistency and write the dataset in a format a detector can load (R3).
 4. **Scale up.** Run the pipeline on many more CompCars photos than the 50 of the pilot, and add hazard classes beyond the five openings tested so far, such as roof boxes, bike racks and towballs.
 5. **Improve generation.** Prompt optimization, robust component detection and refined geometric control, as listed above.
-6. **Code.** Move the pilot code into `src/`, with tests linked to R1 to R3.
+6. **Integration.** Complete setup documentation, dependency management and end-to-end testing.
 
 ## Repository structure
 
 ```text
-README.md          what the project is and how to run it
-data/              prompts and manifests (no images, see licences below)
-src/
-  generation/      adds one hazard to a car photo
-  validation/      rejects wrong or unrealistic edits
-  labelling/       one mask and class per accepted image
-  export/          checks and writes the annotated dataset
-  interfaces/      human review of a sample
-tests/             tests linked to requirements R1-R3
-notebooks/         pilot experiments and the final notebook
-results/           quality reports: pass rates, agreement, IoU
-docs/              slides and reports
+README.md          project overview and status
+preprocess.py      preprocessing entry point
+pipeline.py        generation job management
+resume.py          job recovery
+state.py           state reconciliation
+run_auto.py        automatic pipeline controller
+export_generations.py
+configs/           routing rules, prompts and parameters
+scripts/
+  analysis/        vehicle analysis and hazard selection
+  common/          segmentation, geometry and generation
+  rigging/         viewpoint-specific door articulation
+  kontext/         text-guided generation
+  validation/      automatic semantic validation
+slurm/             cluster job scripts
+src/               module documentation and future stages
+data/              dataset documentation
+tests/             pipeline unit tests
+notebooks/         archived experiments and benchmarks
+results/           evaluation reports
+docs/              setup, slides and reports
 ```
 
 | Module | Input | Output | Check | Status |
 | --- | --- | --- | --- | --- |
 | [generation](src/generation) | Car photo, its metadata and hazard prompt | Edited image and metadata | R1 | Pilot done |
-| [validation](src/validation) | Original and edited image, target class | Accept or reject, with check scores | R1 | Next |
+| [validation](src/validation) | Original and edited image, target class | Accepted, rejected or review, with individual check results | R1 | Implemented and benchmarked |
 | [labelling](src/labelling) | Accepted image and class | Segmentation mask and class | R2 | Next |
 | [export](src/export) | Images, masks and metadata | Annotated synthetic dataset | R3 | Next |
 | [interfaces](src/interfaces) | Sample of accepted and rejected images | Reviewer decisions | Agreement KPI | Manual for now |
 
-Each module's README names its owner. The requirements are listed in [tests](tests).
+Each module's README describes its purpose, input, output and current status. The requirements are listed in [tests](tests).
 
 ## Hazard classes
 
@@ -254,7 +288,7 @@ Images are not stored in this repository. We are checking what the licences allo
 
 ## Getting started
 
-Setup instructions will arrive with the first code.
+See [Setup and execution](docs/setup.md) for the local resources, Python environments and commands used to run the pipeline.
 
 ## Team
 
