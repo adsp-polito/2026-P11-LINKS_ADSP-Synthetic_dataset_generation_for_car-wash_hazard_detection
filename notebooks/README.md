@@ -1,5 +1,21 @@
 # notebooks
 
-Pilot experiments, and the final Python notebook delivered at the end of the course.
+Pilot experiments, model comparisons and design decisions.
 
-Start each notebook with its question, the data and model versions it uses, and its owner. End it with the result and the decision it supports.
+| Notebook | Content |
+| --- | --- |
+| [Vehicle analysis](01_vehicle_analysis_experiments.ipynb) | Earlier Qwen metadata enrichment approaches |
+| [Generation](02_generation_experiments.ipynb) | Door geometry, Kontext compositing and batch inference |
+| [Validation benchmark](03_validation_benchmark.ipynb) | Human annotations, development and test results |
+| [Validation experiments](04_validation_experiments.ipynb) | Local validation, image similarity, hybrid rules and Qwen3 |
+
+These notebooks preserve the experiments that led to the
+current implementation.
+
+Historical scripts are included as documented source code.
+They are not intended to run directly, since they depend on
+local models, datasets and computing environments.
+
+The operational pipeline is implemented separately.
+The final course notebook will be added when the full
+pipeline is complete.
