@@ -1,0 +1,15 @@
+{
+    "default": {
+        "hood_open": "kontext",
+        "trunk_open": "kontext",
+        "tailgate_open": "kontext",
+        "front_door_open": "rigit",
+        "rear_door_open": "rigit"
+    },
+    "overrides": {
+        "front": {
+            "front_door_open": "kontext",
+            "rear_door_open": "kontext"
+        }
+    }
+}

@@ -1,0 +1,92 @@
+{
+    "kontext": {
+        "quantization": "Q8_0",
+        "precision": "fp32",
+        "resolution": 512,
+        "steps": 28,
+        "guidance_scale": 2.5,
+        "seed": 42,
+        "max_sequence_length": 256
+    },
+    "rigit": {
+        "precision": "fp16",
+        "resolution": 512,
+        "steps": 8,
+        "guidance_scale": 5.0,
+        "seed": 42,
+        "max_sequence_length": 512,
+        "kv_cache": false
+    },
+    "yolo": {
+        "resolution": 1280,
+        "confidence": 0.15,
+        "retina_masks": true
+    },
+    "moge": {
+        "precision": "fp32",
+        "resolution_level": 5,
+        "force_projection": true,
+        "apply_mask": true
+    },
+    "rigging": {
+        "proxy": "polygon",
+        "line_width": 3,
+        "open_scale": 1.0,
+        "occlusion_handling": false,
+        "opening_angles": {
+            "front_door_open": [
+                30,
+                45,
+                60,
+                90
+            ],
+            "rear_door_open": [
+                30,
+                45,
+                60,
+                90
+            ]
+        },
+        "baseline_angles": {
+            "front_3q": {
+                "front_door_open": 45,
+                "rear_door_open": 30
+            },
+            "side": {
+                "front_door_open": 60,
+                "rear_door_open": 60
+            },
+            "rear_3q": {
+                "front_door_open": 45,
+                "rear_door_open": 45
+            }
+        }
+    },
+    "compositing": {
+        "margin": 6,
+        "feather": 3,
+        "restore_original_resolution": true,
+        "verify_pixel_preservation": true
+    },
+    "hardware": {
+        "kontext": {
+            "gpus": 2,
+            "cpus": 8,
+            "ram_gib": 40,
+            "gpu0_budget_gib": 8,
+            "gpu1_budget_gib": 9
+        },
+        "rigit": {
+            "gpus": 2,
+            "cpus": 8,
+            "ram_gib": 44,
+            "gpu0_budget_gib": 6,
+            "gpu1_budget_gib": 7
+        },
+        "geometry": {
+            "gpus": 1,
+            "cpus": 4,
+            "ram_gib": 16
+        }
+    }
+}

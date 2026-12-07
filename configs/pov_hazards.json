@@ -1,0 +1,47 @@
+
+{
+    "front": {
+        "hazards": [
+            "hood_open"
+        ],
+        "experimental": [
+            "front_door_open",
+            "rear_door_open"
+        ]
+    },
+    "front_3q": {
+        "hazards": [
+            "hood_open",
+            "front_door_open",
+            "rear_door_open"
+        ],
+        "experimental": []
+    },
+    "side": {
+        "hazards": [
+            "front_door_open",
+            "rear_door_open"
+        ],
+        "experimental": [
+            "hood_open",
+            "trunk_open",
+            "tailgate_open"
+        ]
+    },
+    "rear_3q": {
+        "hazards": [
+            "front_door_open",
+            "rear_door_open",
+            "trunk_open",
+            "tailgate_open"
+        ],
+        "experimental": []
+    },
+    "rear": {
+        "hazards": [
+            "trunk_open",
+            "tailgate_open"
+        ],
+        "experimental": []
+    }
+}
