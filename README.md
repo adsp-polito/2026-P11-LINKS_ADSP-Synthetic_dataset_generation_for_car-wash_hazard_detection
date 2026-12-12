@@ -4,7 +4,7 @@ Open doors, roof boxes and bike racks can jam or damage an automatic car wash. A
 
 We are building an automatic pipeline that adds hazards to car photos, rejects unrealistic results and labels the rest. The output is a dataset that a hazard detector can later be trained on.
 
-> **Status: development phase.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. On a pilot of 50 CompCars photos and five opening hazards, 84% of the edits passed a manual check, so the generation KPI is met on this sample. Generation and automatic validation are now implemented. The validation benchmark reached 78.12% agreement with human review on 32 held-out samples. SAM 3 labelling, final dataset export and larger-scale evaluation are next.
+> **Status: development phase.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. On a pilot of 50 CompCars photos and five opening hazards, 84% of the edits passed a manual check, so the generation KPI is met on this sample. Generation and automatic validation are now implemented. The validation benchmark reached 78.12% agreement with human review on 32 held-out samples. SAM 3 labelling is implemented. Final dataset export and larger-scale evaluation are next.
 
 *Applied Data Science Project, Politecnico di Torino, with LINKS Foundation.*
 
@@ -167,7 +167,7 @@ We picked 50 representative CompCars photos and asked for a hazard that is visib
 | Generation (model selection, RigIt, FLUX.1 Kontext) | Done for the pilot: 50 images, five opening hazards |
 | Human check of the outputs | Done by hand on the 50 pilot images |
 | Automatic validation | Implemented and evaluated: 78.12% test agreement |
-| Labelling with SAM 3 | Not started |
+| Labelling with SAM 3 | Implemented: 91.67% on a preliminary mask benchmark |
 | Generation export | Implemented: images, CSV index and HTML gallery |
 | Export of the annotated dataset | Not started |
 | Code in this repository | Preprocessing, generation, orchestration, validation and workflow tests |
@@ -196,18 +196,31 @@ some unrealistic generations.
 See [validation](src/validation), [results](results)
 and [notebooks](notebooks) for further details.
 
+
+## Automatic labelling
+
+SAM 3 segments the requested component in images accepted
+by the validation stage. Vehicle filtering removes masks
+belonging to background vehicles. Ambiguous predictions
+are flagged for review.
+
+The preliminary benchmark achieved 91.67% of masks with
+IoU >= 0.5, with a mean IoU of 0.8370.
+
+See [labelling](src/labelling) and [results](results).
+
 ## KPIs
 
 | KPI | Target | Status |
 | --- | --- | --- |
 | **Generation:** can the model draw this hazard? | At least 50% of each class's images pass validation. Classes below this are dropped | **Met on the pilot sample.** 42 of 50 images (84%) passed, and every class is above 50% (lowest: open rear door, 75%). This was measured on a small sample, by manual check and on five classes only. It must be confirmed with automatic validation on more images |
 | **Validation:** can we trust the automatic checks? | At least 80% agreement with human review on a sample | **78.12% agreement (25/32).** The target is not met on the held-out test set. Further evaluation and human quality assurance are needed |
-| **Labelling:** are the labels usable? | At least 90% of SAM 3 masks reach IoU 0.5 against a hand-labelled sample | **Not measured yet.** SAM 3 is not integrated |
+| **Labelling:** are the labels usable? | At least 90% of SAM 3 masks reach IoU 0.5 against a hand-labelled sample | **91.67% (11/12).** Target met on the preliminary benchmark |
 
 ## Next steps
 
 1. **Automatic validation.** Evaluate the implemented validator on a larger sample and improve rejection of unrealistic generations.
-2. **Labelling.** Segment each accepted hazard with SAM 3, hand-label a sample of masks and measure IoU.
+2. **Labelling.** Extend the mask benchmark to more images and all supported classes.
 3. **Export.** Check annotation consistency and write the dataset in a format a detector can load (R3).
 4. **Scale up.** Run the pipeline on many more CompCars photos than the 50 of the pilot, and add hazard classes beyond the five openings tested so far, such as roof boxes, bike racks and towballs.
 5. **Improve generation.** Prompt optimization, robust component detection and refined geometric control, as listed above.
@@ -243,7 +256,7 @@ docs/              setup, slides and reports
 | --- | --- | --- | --- | --- |
 | [generation](src/generation) | Car photo, its metadata and hazard prompt | Edited image and metadata | R1 | Pilot done |
 | [validation](src/validation) | Original and edited image, target class | Accepted, rejected or review, with individual check results | R1 | Implemented and benchmarked |
-| [labelling](src/labelling) | Accepted image and class | Segmentation mask and class | R2 | Next |
+| [labelling](src/labelling) | Accepted image and class | Segmentation mask and class | R2 | Implemented and evaluated |
 | [export](src/export) | Images, masks and metadata | Annotated synthetic dataset | R3 | Next |
 | [interfaces](src/interfaces) | Sample of accepted and rejected images | Reviewer decisions | Agreement KPI | Manual for now |
 

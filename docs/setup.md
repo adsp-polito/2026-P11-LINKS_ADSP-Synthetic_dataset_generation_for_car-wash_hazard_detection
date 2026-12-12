@@ -131,3 +131,23 @@ weights, virtual environments or local run metadata.
 
 External code and models remain subject to their own
 licence terms.
+
+## SAM 3 labelling
+
+The labelling environment uses Python 3.12, PyTorch 2.7.1,
+Torchvision 0.22.1, CUDA 12.6 and Transformers 5.6.2.
+
+The SAM 3 checkpoint is stored locally in
+`models-analysis/sam3/`. Access must be requested from
+Hugging Face.
+
+After validation, run:
+
+```bash
+sbatch slurm/label_run.sbatch --export exports/pilot --validation metadata/validation/runs/pilot.jsonl --output outputs/labelling/pilot
+```
+
+The script saves binary masks, overlays and a JSONL report.
+Previously processed samples are skipped.
+
+Final annotated dataset export is not yet implemented.

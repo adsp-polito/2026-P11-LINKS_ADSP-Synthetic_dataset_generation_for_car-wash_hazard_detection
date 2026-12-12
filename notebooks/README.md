@@ -8,6 +8,7 @@ Pilot experiments, model comparisons and design decisions.
 | [Generation](02_generation_experiments.ipynb) | Door geometry, Kontext compositing and batch inference |
 | [Validation benchmark](03_validation_benchmark.ipynb) | Human annotations, development and test results |
 | [Validation experiments](04_validation_experiments.ipynb) | Local validation, image similarity, hybrid rules and Qwen3 |
+| [Labelling](05_labelling_experiments.ipynb) | SAM 3 prompts, mask selection and IoU benchmark |
 
 These notebooks preserve the experiments that led to the
 current implementation.

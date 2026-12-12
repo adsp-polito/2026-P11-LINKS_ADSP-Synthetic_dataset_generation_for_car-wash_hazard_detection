@@ -6,7 +6,7 @@ Evaluation outputs that show whether the pipeline meets its targets.
 | --- | --- | --- |
 | Pass rate per class | At least 50% of each class's images pass validation | Met on the 50-image pilot (84%, see below) |
 | Agreement with human review | At least 80% on a sample | 78.12% on the held-out test set (target not met) |
-| Mask quality | At least 90% of masks reach IoU 0.5 against a hand-labelled sample | Not measured yet |
+| Mask quality | At least 90% of masks reach IoU 0.5 against a hand-labelled sample | 91.67% on the preliminary benchmark |
 
 ## Checkpoint #2 pilot
 
@@ -81,3 +81,21 @@ images are included in the final annotated dataset.
 
 See the [validation notebooks](../notebooks) for the
 experimental approaches and archived implementations.
+
+## Labelling benchmark
+
+SAM 3 was evaluated against manually annotated component masks.
+
+| Hazard | Samples | IoU >= 0.5 | Mean IoU |
+| --- | ---: | ---: | ---: |
+| Front door | 4 | 4 | 0.9347 |
+| Rear door | 4 | 3 | 0.6357 |
+| Hood | 1 | 1 | 0.9778 |
+| Tailgate | 3 | 3 | 0.9280 |
+| Total | 12 | 11 | 0.8370 |
+
+The success rate is 91.67%, above the 90% target on this
+sample. The unresolved rear door counts as a failure.
+
+The benchmark covers six original vehicles and four classes.
+Further evaluation on a larger sample is needed.

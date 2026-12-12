@@ -1,16 +1,36 @@
 # labelling
 
-Adds one segmentation mask and class to each accepted image with [SAM 3](https://github.com/facebookresearch/sam3).
+Segments the requested hazard in generated images using SAM 3.
 
-> **Status: next step.** Not started. It follows automatic [validation](../validation).
+> **Status: implemented and evaluated on a preliminary benchmark.**
 
-SAM 3 segments an object from a text prompt, so the hazard class (for example "open hood") can be the prompt. The pipeline already knows which hazard each image should contain, so no manual labelling is needed.
+## How it works
 
-| | |
-| --- | --- |
-| **Input** | An accepted image and its hazard class |
-| **Output** | A segmentation mask and class for the hazard |
-| **Owner** | To be assigned |
-| **Check** | Tests linked to R2. KPI: at least 90% of masks reach IoU 0.5 against a hand-labelled sample |
+1. Read the images accepted by the validation stage.
+2. Segment the main vehicle.
+3. Segment the requested component using hazard-specific prompts.
+4. Discard masks with less than 80% overlap with the vehicle.
+5. Accept a unique candidate or flag ambiguous cases for review.
 
-To measure the KPI, we will hand-label the hazard in a sample of accepted images and compare those masks with SAM 3's.
+The model runs in FP32 on a single RTX 2080 Ti.
+
+## Benchmark results
+
+| Hazard | Samples | IoU >= 0.5 | Mean IoU |
+| --- | ---: | ---: | ---: |
+| Front door | 4 | 4 | 0.9347 |
+| Rear door | 4 | 3 | 0.6357 |
+| Hood | 1 | 1 | 0.9778 |
+| Tailgate | 3 | 3 | 0.9280 |
+| Total | 12 | 11 | 0.8370 |
+
+The observed success rate is 91.67%, above the 90% target.
+The unresolved sample is counted as a failure.
+
+The benchmark covers six original vehicles and four hazard
+classes. Further evaluation, including trunk openings, is needed.
+
+## Limitations
+
+A unique mask does not guarantee that the requested hazard
+is present. Generation quality must be checked separately.
