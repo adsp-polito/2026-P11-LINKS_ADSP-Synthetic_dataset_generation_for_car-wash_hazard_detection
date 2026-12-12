@@ -1,0 +1,7 @@
+{
+    "front_door_open": ["open car door", "car door"],
+    "rear_door_open": ["open car door", "car door"],
+    "hood_open": ["car hood"],
+    "trunk_open": ["trunk lid"],
+    "tailgate_open": ["trunk lid", "rear hatch"]
+}
