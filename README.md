@@ -4,7 +4,7 @@ Open doors, roof boxes and bike racks can jam or damage an automatic car wash. A
 
 We are building an automatic pipeline that adds hazards to car photos, rejects unrealistic results and labels the rest. The output is a dataset that a hazard detector can later be trained on.
 
-> **Status: end-to-end pipeline demonstrated.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. Checkpoint #3 (December 2026, [slides](docs/presentations/checkpoint_3.pdf)) ran the whole pipeline: from 250 planned samples, 242 images were generated, 200 passed automatic validation and 180 were labelled with SAM 3, a 72% overall yield. All three KPIs are met. Next, we consolidate the code in this repository and scale the dataset.
+> **Status: end-to-end pipeline demonstrated.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. Checkpoint #3 (18 December 2026, [slides](docs/presentations/checkpoint_3.pdf)) ran the whole pipeline: from 250 planned samples, 242 images were generated, 200 passed automatic validation and 180 were labelled with SAM 3, a 72% overall yield. All three KPIs are met. Next, we consolidate the code in this repository and scale the dataset.
 
 *Applied Data Science Project, Politecnico di Torino, with LINKS Foundation.*
 
@@ -161,7 +161,7 @@ We picked 50 representative CompCars photos and asked for a hazard that is visib
 
 ## Checkpoint #3: an end-to-end labelled dataset
 
-*December 2026, [slides](docs/presentations/checkpoint_3.pdf)*
+*18 December 2026, [slides](docs/presentations/checkpoint_3.pdf)*
 
 At Checkpoint #2 generation worked, validation was in progress and labelling had not started. For Checkpoint #3 we scaled generation, rebuilt the automatic validation and added SAM 3 labelling, so the pipeline now runs from a CompCars photo to a labelled image.
 
@@ -397,7 +397,7 @@ Images are not stored in this repository. We are checking what the licences allo
 
 - [Checkpoint #1 slides](docs/presentations/checkpoint_1.pdf), 11 November 2026
 - [Checkpoint #2 slides](docs/presentations/checkpoint_2.pdf), 2 December 2026
-- [Checkpoint #3 slides](docs/presentations/checkpoint_3.pdf), December 2026
+- [Checkpoint #3 slides](docs/presentations/checkpoint_3.pdf), 18 December 2026
 - [Project pitch](LINKS_ADSP-Project_Synthetic_dataset_generation_for_car-wash_hazard_detection.pdf), from LINKS Foundation
 
 ## Getting started
