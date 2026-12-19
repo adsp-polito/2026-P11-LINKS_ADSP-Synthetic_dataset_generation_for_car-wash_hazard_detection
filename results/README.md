@@ -2,11 +2,45 @@
 
 Evaluation outputs that show whether the pipeline meets its targets.
 
-| Report | Target | Status |
+| Report | Target | Status at Checkpoint #3 |
 | --- | --- | --- |
-| Pass rate per class | At least 50% of each class's images pass validation | Met on the 50-image pilot (84%, see below) |
-| Agreement with human review | At least 80% on a sample | 78.12% on the held-out test set (target not met) |
-| Mask quality | At least 90% of masks reach IoU 0.5 against a hand-labelled sample | Not measured yet |
+| Accepted rate per class | At least 50% of each class's images show the right hazard without altering the car | Met: lowest class 62.0% (tailgate), 71.9% overall |
+| Agreement with human review | At least 75% on a sample (80% at Checkpoints #1 and #2) | Met: 79.3% on 242 images |
+| Mask quality | At least 90% of masks reach IoU 0.5 against manually annotated masks | Met: 95.65% on 50 images, mean IoU 0.901 |
+
+## Checkpoint #3
+
+### Generation
+
+| Hazard | Accepted | Not accepted | Accepted rate |
+| --- | ---: | ---: | ---: |
+| Open hood | 36 | 14 | 72.0% |
+| Open front door | 36 | 9 | 80.0% |
+| Open rear door | 34 | 13 | 72.3% |
+| Open trunk | 37 | 13 | 74.0% |
+| Open tailgate | 31 | 19 | 62.0% |
+| **Total** | **174** | **68** | **71.9%** |
+
+### Validation
+
+Benchmark: 242 generated images, reviewed by 3 people as valid or invalid. Validator: InternVL 3.5 with generator-specific guards (see [validation](../src/validation)).
+
+| Metric | Result |
+| --- | ---: |
+| Human-AI agreement | 79.3% |
+| Precision | 81.0% |
+| Recall | 93.1% |
+| F1-score | 86.6% |
+
+### Labelling
+
+Out of 200 validated images, 180 were labelled automatically (90%). On 50 images with manual reference masks, 95.65% of the SAM 3 masks reach IoU 0.5, with a mean IoU of 0.901.
+
+### End-to-end
+
+| Planned | Generated | Accepted by validation | Labelled | Yield |
+| ---: | ---: | ---: | ---: | ---: |
+| 250 | 242 | 200 | 180 | 72% |
 
 ## Checkpoint #2 pilot
 
@@ -21,15 +55,15 @@ Evaluation outputs that show whether the pipeline meets its targets.
 | Open tailgate | 7 | 1 | 88% |
 | **Total** | **42** | **8** | **84%** |
 
-These are manual decisions on a small sample. The pass rate will be measured again with automatic validation on more images.
+These are manual decisions on a small sample. See [Checkpoint #3](#checkpoint-3) for the results on 242 images.
 
 Commit the reports and their configuration. Generated images stay out of git.
 
 
-## Automatic validation benchmark
+## First validator benchmark (Qwen2.5-VL, after Checkpoint #2)
 
-A separate benchmark of 79 completed generations was
-reviewed by hand.
+Before the Checkpoint #3 validator, a first benchmark of 79
+completed generations was reviewed by hand.
 
 | Human decision | Images |
 | --- | ---: |

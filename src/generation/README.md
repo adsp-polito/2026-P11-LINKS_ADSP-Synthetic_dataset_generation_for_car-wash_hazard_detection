@@ -2,14 +2,14 @@
 
 Adds one hazard to a car photo.
 
-> **Status: pilot done.** Built and tested for Checkpoint #2 on 50 CompCars photos and five opening hazards. 84% of the outputs passed a manual check. The implementation is available in the scripts folder.
+> **Status: done.** Piloted for Checkpoint #2 on 50 CompCars photos (84% passed a manual check), then run for Checkpoint #3 on 242 images over five opening hazards (71.9% accepted, every class above 50%). The implementation is available in the scripts folder.
 
 | | |
 | --- | --- |
 | **Input** | A CompCars photo with its metadata, and a hazard prompt (target class and instruction) |
 | **Output** | The edited image and its metadata: source photo, enriched metadata, hazard class, editor used, prompt, seed, model version |
 | **Owner** | To be assigned |
-| **Check** | Tests linked to R1. KPI: at least 50% of each class's images pass validation |
+| **Check** | Tests linked to R1. KPI: at least 50% of each class's images show the right hazard without altering the car |
 
 ## How it works
 
@@ -34,6 +34,21 @@ Qwen-Image-Edit-2511 and OmniGen2 were also tried and discarded: they often fail
 | **Total** | **42** | **8** | **84%** |
 
 Every class is above the 50% target. The sample is small and was checked by hand, so the result must be confirmed with automatic [validation](../validation) on more images.
+
+## Checkpoint #3 results
+
+250 samples were planned and 242 images were generated.
+
+| Hazard | Accepted | Not accepted | Accepted rate |
+| --- | ---: | ---: | ---: |
+| Open hood | 36 | 14 | 72.0% |
+| Open front door | 36 | 9 | 80.0% |
+| Open rear door | 34 | 13 | 72.3% |
+| Open trunk | 37 | 13 | 74.0% |
+| Open tailgate | 31 | 19 | 62.0% |
+| **Total** | **174** | **68** | **71.9%** |
+
+Every class is above the 50% target, so no class is dropped. The tailgate is the weakest class.
 
 ## Known limitations
 

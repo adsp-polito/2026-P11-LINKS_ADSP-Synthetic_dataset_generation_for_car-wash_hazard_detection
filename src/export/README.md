@@ -3,9 +3,9 @@
 Collects generated images and their metadata for the following
 stages of the pipeline.
 
-> **Status: partially implemented.** The generation export is
-> available. The final annotated dataset export will follow
-> labelling.
+> **Status: generation export implemented.** The final
+> annotated dataset was produced for Checkpoint #3, but its
+> export code is not yet in this repository.
 
 ## Generation export
 
@@ -30,8 +30,24 @@ Image quality is checked separately by
 
 ## Final dataset export
 
-This stage will collect images, segmentation masks, hazard
+This stage collects images, segmentation masks, hazard
 classes and metadata after [labelling](../labelling).
+
+For Checkpoint #3 it produced 180 samples. Each sample
+contains the synthetic image, the hazard class, the
+segmentation mask, the bounding box and the metadata.
+
+| Hazard | Samples |
+| --- | ---: |
+| Open hood | 41 |
+| Open trunk | 41 |
+| Open tailgate | 37 |
+| Open front door | 35 |
+| Open rear door | 26 |
+| **Total** | **180** |
+
+The R3 checks, annotation consistency and loading in a
+training pipeline, are still to be done.
 
 | | |
 | --- | --- |

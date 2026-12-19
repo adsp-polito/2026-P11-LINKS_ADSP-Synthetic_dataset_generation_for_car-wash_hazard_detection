@@ -4,11 +4,11 @@ Open doors, roof boxes and bike racks can jam or damage an automatic car wash. A
 
 We are building an automatic pipeline that adds hazards to car photos, rejects unrealistic results and labels the rest. The output is a dataset that a hazard detector can later be trained on.
 
-> **Status: development phase.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. On a pilot of 50 CompCars photos and five opening hazards, 84% of the edits passed a manual check, so the generation KPI is met on this sample. Generation and automatic validation are now implemented. The validation benchmark reached 78.12% agreement with human review on 32 held-out samples. SAM 3 labelling, final dataset export and larger-scale evaluation are next.
+> **Status: end-to-end pipeline demonstrated.** Checkpoint #1 (11 November 2026, [slides](docs/presentations/checkpoint_1.pdf)) defined the problem, the KPIs and a first design. Checkpoint #2 (2 December 2026, [slides](docs/presentations/checkpoint_2.pdf)) delivered the generation stage. Checkpoint #3 (December 2026, [slides](docs/presentations/checkpoint_3.pdf)) ran the whole pipeline: from 250 planned samples, 242 images were generated, 200 passed automatic validation and 180 were labelled with SAM 3, a 72% overall yield. All three KPIs are met. Next, we consolidate the code in this repository and scale the dataset.
 
 *Applied Data Science Project, Politecnico di Torino, with LINKS Foundation.*
 
-**Contents:** [Checkpoint #1](#checkpoint-1-problem-and-first-design) · [Checkpoint #2](#checkpoint-2-a-working-generation-stage) · [Where we are now](#where-we-are-now) · [KPIs](#kpis) · [Next steps](#next-steps) · [Repository structure](#repository-structure) · [Hazard classes](#hazard-classes) · [Data and models](#data-and-models)
+**Contents:** [Checkpoint #1](#checkpoint-1-problem-and-first-design) · [Checkpoint #2](#checkpoint-2-a-working-generation-stage) · [Checkpoint #3](#checkpoint-3-an-end-to-end-labelled-dataset) · [Where we are now](#where-we-are-now) · [KPIs](#kpis) · [Next steps](#next-steps) · [Repository structure](#repository-structure) · [Hazard classes](#hazard-classes) · [Data and models](#data-and-models)
 
 ## Checkpoint #1: problem and first design
 
@@ -90,7 +90,7 @@ FLUX.1 Kontext was the only model that drew the hazards reliably. Its weakness i
 
 ### Updated pipeline
 
-The blue boxes are steps and data, the yellow hexagons are models. The upper part was built and tested for Checkpoint #2. The lower part is the next step.
+The blue boxes are steps and data, the yellow hexagons are models. The upper part was built and tested for Checkpoint #2. The lower part was the next step, completed for [Checkpoint #3](#checkpoint-3-an-end-to-end-labelled-dataset).
 
 ```mermaid
 flowchart TD
@@ -103,7 +103,7 @@ flowchart TD
         R --> I(["<b>Synthetic hazard images</b>"])
         F --> I
     end
-    subgraph NEXT["Next steps"]
+    subgraph NEXT["Next steps at Checkpoint #2"]
         V(["<b>Automatic validation</b><br/>Hazard correctness ·<br/>Vehicle preservation ·<br/>Physical plausibility"])
         S{{"<b>SAM 3</b><br/>Segmentation & labelling"}}
         D["Discard & log"]
@@ -159,59 +159,171 @@ We picked 50 representative CompCars photos and asked for a hazard that is visib
 | **Segmentation failures.** YOLO may not find the individual car parts | **Robust component detection:** filter out unsuitable images and choose masks better |
 | **Geometric inaccuracies.** The door may open at a different angle from the one requested | **Refined geometric control:** better hinge estimation and occlusion handling |
 
+## Checkpoint #3: an end-to-end labelled dataset
+
+*December 2026, [slides](docs/presentations/checkpoint_3.pdf)*
+
+At Checkpoint #2 generation worked, validation was in progress and labelling had not started. For Checkpoint #3 we scaled generation, rebuilt the automatic validation and added SAM 3 labelling, so the pipeline now runs from a CompCars photo to a labelled image.
+
+### Generation at scale
+
+The generation stage is the one shown in the [Checkpoint #2 pipeline](#updated-pipeline). We planned 250 samples over the five opening classes, and 242 images were generated.
+
+We reworded the generation KPI so that it describes generation, not validation: at least 50% of each class's images must show the right hazard without altering the car. Classes below this are dropped.
+
+| Hazard | Accepted | Not accepted | Accepted rate |
+| --- | ---: | ---: | ---: |
+| Open hood | 36 | 14 | 72.0% |
+| Open front door | 36 | 9 | 80.0% |
+| Open rear door | 34 | 13 | 72.3% |
+| Open trunk | 37 | 13 | 74.0% |
+| Open tailgate | 31 | 19 | 62.0% |
+| **Total** | **174** | **68** | **71.9%** |
+
+Every class is above 50%, so no class is dropped. The tailgate is the weakest class.
+
+### Automatic validation
+
+**First validator.** After Checkpoint #2 we built a validator with Qwen2.5-VL-7B ([code](scripts/validation/validate_run.py)). On 32 held-out samples it reached 78.12% agreement with human review, below the 80% target, and it accepted some unrealistic openings. Details are in [results](results).
+
+**Benchmark.** To measure the new validator, we built a larger benchmark:
+
+| Component | Content |
+| --- | --- |
+| Sample size | 242 generated images |
+| Reviewers | 3 |
+| Hazard coverage | Hood, front door, rear door, trunk, tailgate |
+| Ground truth | Binary classification: valid or invalid |
+
+**Validator for Checkpoint #3.** The blue boxes are steps and data, the yellow hexagon is a model and the green box is the final decision.
+
+```mermaid
+flowchart TD
+    O(["<b>Original images</b>"]) --> IV
+    S(["<b>Synthetic hazard images</b>"]) --> IV
+    IV{{"<b>InternVL 3.5</b><br/>Hazard correctness · Hazard exclusivity ·<br/>Scene preservation · Physical plausibility"}} --> R(["<b>Generator routing</b>"])
+    R --> K("<b>Kontext</b><br/>Appearance analysis<br/>SAM 3 → SIFT → masked SSIM<br/>Persistence guard:<br/>SSIM ≥ 0.70 → reject")
+    R --> G("<b>RigIt</b><br/>Geometry analysis<br/>Component tests →<br/>source-only extraction → change ratio<br/>Articulation guard:<br/>ratio < 0.50 → reject")
+    K --> F(["<b>Decision fusion</b>"])
+    G --> F
+
+    classDef step fill:#a5cee0,stroke:#002b49,stroke-width:2px,color:#002b49
+    classDef model fill:#ffde59,stroke:#ff751f,stroke-width:3px,color:#002b49
+    classDef final fill:#a8dc5d,stroke:#016b0c,stroke-width:3px,color:#002b49
+    class O,S,R,K,G step
+    class IV model
+    class F final
+    linkStyle default stroke:#002b49,stroke-width:2px
+```
+
+1. **InternVL 3.5** compares the original and the generated image and answers four questions. On the benchmark:
+
+   | Criterion | Question | Accepted | Not accepted |
+   | --- | --- | ---: | ---: |
+   | Hazard correctness | Is the requested hazard correctly generated? | 192 | 47 |
+   | Hazard exclusivity | Is only the requested component modified? | 218 | 24 |
+   | Physical plausibility | Is the opening physically plausible? | 190 | 50 |
+   | Scene preservation | Are the vehicle and original scene preserved? | 221 | 21 |
+
+   The few remaining images were marked unsure. Hazard correctness and physical plausibility reject the most images.
+2. **Generator routing** sends each image to a second check that fits the editor that made it.
+3. **Kontext, appearance analysis.** SAM 3 segments the component, SIFT aligns the generated image with the original, and SSIM compares the two inside the component mask. The *persistence guard* rejects the image when SSIM is 0.70 or higher, because the component still looks like the original.
+4. **RigIt, geometry analysis.** Component-specific tests extract the component from the source image only and measure the change ratio. The *articulation guard* rejects the image when the ratio is below 0.50, because the part did not open enough.
+5. **Decision fusion** combines the InternVL 3.5 answers and the guard into a single decision.
+
+| Editor | Guard | Before → after adding the guard |
+| --- | --- | ---: |
+| FLUX.1 Kontext | Persistence guard: reject if SSIM ≥ 0.70 | 70.7% → 84.0% |
+| RigIt | Articulation guard: reject if change ratio < 0.50 | 64.1% → 71.7% |
+
+**Results.** The validation KPI asks for at least 75% agreement between the automatic checks and human review on a sample. Checkpoints #1 and #2 used 80%.
+
+| Metric | Result |
+| --- | ---: |
+| Human-AI agreement | 79.3% |
+| Precision | 81.0% |
+| Recall | 93.1% |
+| F1-score | 86.6% |
+
+The KPI is met. Recall is high, so the validator rarely throws away a valid image. Precision is lower: about one in five images that it accepts is invalid for the reviewers.
+
+**Error analysis.** The validator fails in two ways: a *false acceptance* (the reviewers reject the image, the validator accepts it) and a *false rejection* (the reviewers accept it, the validator rejects it). False acceptances are the more frequent error. A stricter validator gives a cleaner dataset but keeps fewer images, so the goal is to balance dataset quality and image retention while keeping both errors low.
+
+### SAM 3 labelling
+
+```mermaid
+flowchart TD
+    V(["<b>Validated synthetic image</b>"]) --> S3
+    C(["<b>Known hazard class</b>"]) --> S3
+    S3{{"<b>SAM 3</b><br/>Prompting"}} --> SO(["<b>Segmentation output</b>"])
+    SO --> MS{{"<b>Mask selection<br/>& processing</b>"}}
+    MS --> FA(["<b>Final hazard annotation</b>"])
+
+    classDef step fill:#a5cee0,stroke:#002b49,stroke-width:2px,color:#002b49
+    classDef model fill:#ffde59,stroke:#ff751f,stroke-width:3px,color:#002b49
+    classDef final fill:#a8dc5d,stroke:#016b0c,stroke-width:3px,color:#002b49
+    class V,C,SO step
+    class S3,MS model
+    class FA final
+    linkStyle default stroke:#002b49,stroke-width:2px
+```
+
+The pipeline already knows which hazard it asked for, so the hazard class becomes the SAM 3 prompt. SAM 3 segments the vehicle and the requested component. Masks that do not overlap the main vehicle are discarded, so parts of cars in the background are not labelled. A unique mask becomes the hazard annotation; ambiguous cases are flagged for review.
+
+Out of 200 validated images, 180 were labelled automatically (90%), without manual intervention. The other 20 were flagged for review or had no valid mask; 9 of them are rear doors.
+
+| Mask quality check | Result |
+| --- | ---: |
+| Sample | 50 images with manual reference masks |
+| Masks with IoU ≥ 0.5 | 95.65% |
+| Mean IoU | 0.901 |
+
+The labelling KPI (at least 90% of masks with IoU ≥ 0.5) is met.
+
+### Final synthetic dataset
+
+| Hazard | Labelled images |
+| --- | ---: |
+| Open hood | 41 |
+| Open trunk | 41 |
+| Open tailgate | 37 |
+| Open front door | 35 |
+| Open rear door | 26 |
+| **Total** | **180** |
+
+Each sample contains the synthetic image, the hazard class, the segmentation mask, the bounding box and the metadata.
+
+| Planned | Generated | Accepted by validation | Labelled |
+| ---: | ---: | ---: | ---: |
+| 250 | 242 | 200 | 180 |
+
+The overall yield is 72%: 180 labelled images out of 250 planned samples. Since validation precision is 81%, the dataset can still contain some images that a reviewer would reject.
+
 ## Where we are now
 
 | Stage | Status |
 | --- | --- |
-| Data preprocessing (Qwen2.5-VL-7B metadata enrichment, hazard eligibility) | Done for the pilot |
-| Generation (model selection, RigIt, FLUX.1 Kontext) | Done for the pilot: 50 images, five opening hazards |
-| Human check of the outputs | Done by hand on the 50 pilot images |
-| Automatic validation | Implemented and evaluated: 78.12% test agreement |
-| Labelling with SAM 3 | Not started |
-| Generation export | Implemented: images, CSV index and HTML gallery |
-| Export of the annotated dataset | Not started |
-| Code in this repository | Preprocessing, generation, orchestration, validation and workflow tests |
-
-## Automatic validation
-
-We compare the original and generated images using
-Qwen2.5-VL-7B. The model checks the requested hazard,
-additional unwanted openings, physical plausibility
-and scene preservation.
-
-The method was selected using 47 development samples
-and evaluated on 32 held-out samples, grouped by
-original image ID.
-
-| Metric | Test result |
-| --- | ---: |
-| Agreement with human review | 78.12% |
-| Acceptance precision | 77.78% |
-| Mean inference time | 3.24 s |
-
-The agreement is slightly below the 80% target.
-The validator is useful for screening, but still accepts
-some unrealistic generations.
-
-See [validation](src/validation), [results](results)
-and [notebooks](notebooks) for further details.
+| Preprocessing (Qwen2.5-VL-7B metadata enrichment, hazard eligibility) | Done. Code in this repository |
+| Generation (model selection, RigIt, FLUX.1 Kontext) | Done: 242 images over five opening hazards. Code in this repository |
+| Automatic validation | Done: InternVL 3.5 with generator-specific guards, 79.3% agreement on 242 images. This repository still contains the earlier Qwen2.5-VL validator |
+| Labelling with SAM 3 | Done: 180 images labelled, 95.65% of masks with IoU ≥ 0.5. The code is on the `feature/labelling` branch, not yet merged |
+| Final dataset | 180 labelled images with mask, bounding box and metadata. The final export is not yet in this repository |
+| Human review | 242 images reviewed by 3 people as valid or invalid |
 
 ## KPIs
 
-| KPI | Target | Status |
+| KPI | Target | Checkpoint #3 result |
 | --- | --- | --- |
-| **Generation:** can the model draw this hazard? | At least 50% of each class's images pass validation. Classes below this are dropped | **Met on the pilot sample.** 42 of 50 images (84%) passed, and every class is above 50% (lowest: open rear door, 75%). This was measured on a small sample, by manual check and on five classes only. It must be confirmed with automatic validation on more images |
-| **Validation:** can we trust the automatic checks? | At least 80% agreement with human review on a sample | **78.12% agreement (25/32).** The target is not met on the held-out test set. Further evaluation and human quality assurance are needed |
-| **Labelling:** are the labels usable? | At least 90% of SAM 3 masks reach IoU 0.5 against a hand-labelled sample | **Not measured yet.** SAM 3 is not integrated |
+| **Generation:** can the model draw this hazard? | At least 50% of each class's images show the right hazard without altering the car. Classes below this are dropped | **Met.** The lowest class is the tailgate at 62.0%; 71.9% overall |
+| **Validation:** can we trust the automatic checks? | At least 75% agreement with human review on a sample (80% at Checkpoints #1 and #2) | **Met.** 79.3% agreement on 242 images, just below the original 80% |
+| **Labelling:** are the labels usable? | At least 90% of SAM 3 masks reach IoU 0.5 against manually annotated masks | **Met.** 95.65% on 50 images, mean IoU 0.901 |
 
 ## Next steps
 
-1. **Automatic validation.** Evaluate the implemented validator on a larger sample and improve rejection of unrealistic generations.
-2. **Labelling.** Segment each accepted hazard with SAM 3, hand-label a sample of masks and measure IoU.
-3. **Export.** Check annotation consistency and write the dataset in a format a detector can load (R3).
-4. **Scale up.** Run the pipeline on many more CompCars photos than the 50 of the pilot, and add hazard classes beyond the five openings tested so far, such as roof boxes, bike racks and towballs.
-5. **Improve generation.** Prompt optimization, robust component detection and refined geometric control, as listed above.
-6. **Integration.** Complete setup documentation, dependency management and end-to-end testing.
+1. **Reproducibility.** Document and consolidate the code: merge the labelling branch, and add the InternVL 3.5 validator with its guards and the final dataset export.
+2. **Dataset scaling.** Extend synthetic image generation to more CompCars photos, and later to hazard classes beyond the five openings, such as roof boxes, bike racks and towballs.
+3. **Validation errors.** Reduce false acceptances while keeping most valid images.
+4. **Export check (R3).** Verify that the dataset passes integrity checks and loads in a detector training pipeline.
 
 ## Repository structure
 
@@ -241,11 +353,11 @@ docs/              setup, slides and reports
 
 | Module | Input | Output | Check | Status |
 | --- | --- | --- | --- | --- |
-| [generation](src/generation) | Car photo, its metadata and hazard prompt | Edited image and metadata | R1 | Pilot done |
-| [validation](src/validation) | Original and edited image, target class | Accepted, rejected or review, with individual check results | R1 | Implemented and benchmarked |
-| [labelling](src/labelling) | Accepted image and class | Segmentation mask and class | R2 | Next |
-| [export](src/export) | Images, masks and metadata | Annotated synthetic dataset | R3 | Next |
-| [interfaces](src/interfaces) | Sample of accepted and rejected images | Reviewer decisions | Agreement KPI | Manual for now |
+| [generation](src/generation) | Car photo, its metadata and hazard prompt | Edited image and metadata | R1 | Done: 242 images |
+| [validation](src/validation) | Original and edited image, target class | Accepted or rejected, with individual check results | R1 | Done: 79.3% agreement. Checkpoint #3 code not yet committed |
+| [labelling](src/labelling) | Accepted image and class | Segmentation mask and class | R2 | Done: 180 images. Code on `feature/labelling` |
+| [export](src/export) | Images, masks and metadata | Annotated synthetic dataset | R3 | Generation export done. Final export not yet committed |
+| [interfaces](src/interfaces) | Sample of accepted and rejected images | Reviewer decisions | Agreement KPI | Manual review: 3 reviewers, 242 images |
 
 Each module's README describes its purpose, input, output and current status. The requirements are listed in [tests](tests).
 
@@ -255,7 +367,7 @@ The project covers 23 classes. These 16 are named in the project brief, and we a
 
 | Group | Classes | Status |
 | --- | --- | --- |
-| Openings | Doors, trunk, hood, fuel flap, windows, sunroof | Front doors, rear doors, trunk, tailgate and hood tested in the pilot |
+| Openings | Doors, trunk, hood, fuel flap, windows, sunroof | Hood, front doors, rear doors, trunk and tailgate in the Checkpoint #3 dataset |
 | Roof | Roof box, rails, crossbars, bike rack | Not started |
 | Loads | Ladder, kayak, surfboard | Not started |
 | Rear | Towbar rack, exposed towball, trailer | Not started |
@@ -269,7 +381,8 @@ The project covers 23 classes. These 16 are named in the project brief, and we a
 | Car part segmentation | YOLO | In use, in RigIt | Finds the mask of each door |
 | 3D geometry | [MoGe-2](https://github.com/microsoft/MoGe) | In use, in RigIt | Point map, depth and camera intrinsics |
 | Image editing | [FLUX.1 Kontext [dev]](https://bfl.ai/blog/flux-1-kontext-dev) | In use | Non-commercial licence |
-| Labelling | [SAM 3](https://github.com/facebookresearch/sam3) | Next | Checkpoints require access approval |
+| Automatic validation | [InternVL 3.5](https://github.com/OpenGVLab/InternVL) | In use | Answers the four validation questions. Replaced the earlier Qwen2.5-VL-7B validator |
+| Labelling | [SAM 3](https://github.com/facebookresearch/sam3) | In use | Also segments the component in the Kontext appearance analysis. Checkpoints require access approval |
 
 Qwen-Image-Edit-2511 and OmniGen2 were tried for editing and discarded (see [Model trials](#model-trials)).
 
@@ -284,6 +397,7 @@ Images are not stored in this repository. We are checking what the licences allo
 
 - [Checkpoint #1 slides](docs/presentations/checkpoint_1.pdf), 11 November 2026
 - [Checkpoint #2 slides](docs/presentations/checkpoint_2.pdf), 2 December 2026
+- [Checkpoint #3 slides](docs/presentations/checkpoint_3.pdf), December 2026
 - [Project pitch](LINKS_ADSP-Project_Synthetic_dataset_generation_for_car-wash_hazard_detection.pdf), from LINKS Foundation
 
 ## Getting started

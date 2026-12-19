@@ -6,8 +6,9 @@ Slides and reports.
 | --- | --- | --- |
 | [Checkpoint #1 slides](presentations/checkpoint_1.pdf) | 11 November 2026 | Value proposition, personas, KPIs, requirements, first pipeline design and main risks |
 | [Checkpoint #2 slides](presentations/checkpoint_2.pdf) | 2 December 2026 | Challenges, model trials, updated pipeline with RigIt and FLUX.1 Kontext, 50-image pilot results and next steps |
+| [Checkpoint #3 slides](presentations/checkpoint_3.pdf) | December 2026 | Generation at scale, InternVL 3.5 validation with generator-specific guards, SAM 3 labelling, the final 180-image dataset and the KPI summary |
 
-The [main README](../README.md) summarises both checkpoints and the current status.
+The [main README](../README.md) summarises all three checkpoints and the current status.
 
 The final report (LaTeX) will be added here.
 
@@ -18,4 +19,4 @@ The final report (LaTeX) will be added here.
   resources and pipeline commands.
 - [Experimental notebooks](../notebooks): previous approaches
   and design decisions.
-- [Results](../results): generation and validation evaluation.
+- [Results](../results): generation, validation and labelling evaluation.
