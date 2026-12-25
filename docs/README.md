@@ -1,6 +1,6 @@
 # docs
 
-Slides and reports.
+Slides, reports and the project plan.
 
 | Document | Date | Content |
 | --- | --- | --- |
@@ -9,6 +9,13 @@ Slides and reports.
 | [Checkpoint #3 slides](presentations/checkpoint_3.pdf) | 18 December 2026 | Generation at scale, InternVL 3.5 validation with generator-specific guards, SAM 3 labelling, the final 180-image dataset and the KPI summary |
 
 The [main README](../README.md) summarises all three checkpoints and the current status.
+
+## Planning
+
+| Document | Content |
+| --- | --- |
+| [WBS](planning/wbs.md) | Work packages, tasks, owners, outputs, acceptance criteria and weekly tracking |
+| [Gantt chart](planning/gantt.md) | Timeline, dependencies and schedule risks up to Checkpoint #3 |
 
 The final report (LaTeX) will be added here.
 
